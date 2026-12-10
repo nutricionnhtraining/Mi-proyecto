@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OMZ · ISAK Lab</title>
+<meta name="claude:search" content="Plataforma profesional de planificación nutricional y antropometría ISAK para consulta, futbolistas, atletas híbridos y clubes. Fichas de deportista, editor semanal con plantillas de día y semana de partido, alimentos, recetas, intercambios y lista de compra, flujo de medición ISAK en cinco pasos con atlas 3D por capas, ETM y seguimiento entre consultas. Diseñada para iPhone con barra inferior de pestañas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>OMZ</b> · ISAK Lab</div>
+  <button class="athbtn" id="athSwitch" data-act="pickAthlete" aria-label="Cambiar deportista">Sin deportista</button>
+  <nav class="tabs" id="tabs" aria-label="Navegación principal">
+    <a href="#deportistas" data-v="deportistas">Deportistas</a>
+    <a href="#planificacion" data-v="planificacion">Planificación</a>
+    <a href="#isak" data-v="isak">ISAK</a>
+    <a href="#seguimiento" data-v="seguimiento">Seguimiento</a>
+  </nav>
+  <a class="today" href="#hoy" data-v="hoy">Hoy</a>
+  <span class="save" id="saveState" role="status" aria-live="polite">Cargando…</span>
+</header>
+<main id="main"><p class="band">Cargando la plataforma…</p></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><div id="modalBody"></div></div></div>
+<script>
+{ // Carga en orden: librerías (unpkg, versiones fijas; copia local de respaldo) y después la aplicación.
+  const L = [['https://unpkg.com/three@0.147.0/build/three.min.js', 'vendor/three.min.js', 'THREE'],
+             ['https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js', 'vendor/jspdf.umd.min.js', 'jspdf']];
+  const APP = ['data.js', 'logic.js', 'store.js', 'atlas.js', 'pdf.js', 'app.js'];
+  const load = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.body.appendChild(s); });
+  (async () => {
+    for (const [cdn, local, g] of L) { try { await load(cdn); } catch { } if (!window[g]) { try { await load(local); } catch { } } }
+    for (const f of APP) await load(f);
+  })();
+}
+</script>
+</body>
+</html>
