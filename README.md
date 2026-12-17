@@ -108,3 +108,37 @@ metodo/               tu método y tu perfil (lo que hace que suene a ti)
 datos/                base de datos y registros (no se sube a git)
 salida/               piezas, vídeos y fichas (no se sube a git)
 ```
+
+---
+
+# La consulta: clientes, resultados, pagos y carrera
+
+Base de datos de toda tu práctica profesional (`datos/consulta.db`, **no se sube a git**: son datos de salud y de
+dinero de personas reales). La visión del producto está en `plataforma/VISION.md` y el prompt para construir la
+aplicación con ChatGPT, en `plataforma/prompt_chatgpt.md`.
+
+```bash
+python3 -m consulta clientes                     # listado (filtra con --estado exito / --canal HCF)
+python3 -m consulta revisar                      # qué le falta a cada ficha
+python3 -m consulta ficha YCP                    # todo de un cliente, listo para pegar en Claude o ChatGPT
+python3 -m consulta editar YCP estado=exito objetivo="..." resultado="..."
+python3 -m consulta proceso YCP --id 8 --planteamiento "2.800 kcal, 5 comidas..." --valoracion exito
+python3 -m consulta medicion YCP --peso 78.2 --grasa 12.5 sentadilla_rm=140
+python3 -m consulta pago YCP 60 --concepto "Plan nutricional" --via Bizum
+python3 -m consulta alta NL nombre="..." pais=Australia canal="Online" modalidad=online
+python3 -m consulta unir OSP XYZ                 # dos fichas que son la misma persona
+python3 -m consulta carrera --inicio 2019 --tipo formacion --entidad "..." --rol "..."
+python3 -m consulta panel                        # salida/consulta.html, ábrelo en el navegador
+python3 -m consulta exportar                     # CSV de cada tabla + fichas.md
+```
+
+## Traer lo que ya tienes
+
+- **Drive**: `importar-drive listado.json` (el listado lo genera Claude con el conector de Drive). Saca el cliente de
+  las iniciales del título (`YCP - Planificacion ...`).
+- **WhatsApp / WhatsApp Business**: en el chat, ⋮ → Más → Exportar chat → *Sin archivos*. Después:
+  `importar-whatsapp CODIGO chat.txt --canal whatsapp_business`.
+- **Carga Fuerte**: `importar-pagos pagos.xlsx --via "Carga Fuerte"` (reconoce las columnas solo; si no, indica
+  `--col-cliente 2 --col-importe 5 --col-fecha 0`). Después, `asignar-pagos` casa los que quedaron sin cliente.
+- **Claude / ChatGPT**: pégales la `ficha` y pídeles el JSON de `plataforma/prompt_chatgpt.md`; cárgalo con
+  `completar cambios.json`.
