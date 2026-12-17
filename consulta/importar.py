@@ -69,6 +69,10 @@ def importar_drive(con, archivo: Path) -> dict:
             cid = cliente_por_codigo(con, info["codigo"])
             if not existia:
                 cuenta["clientes_nuevos"] += 1
+            actual = con.execute("SELECT nombre FROM clientes WHERE id=?", (cid,)).fetchone()["nombre"]
+            if info.get("nombre") and actual and _sin_tildes(info["nombre"]).lower() != _sin_tildes(actual).lower():
+                print(f"  ¡Ojo! {info['codigo']} ya es «{actual}» y «{f['title']}» habla de «{info['nombre']}»: "
+                      "si son personas distintas, cámbiale el código a una con `editar`/`unir`.")
             for campo in ("nombre", "canal", "pais"):
                 if info.get(campo):
                     con.execute(f"UPDATE clientes SET {campo}=? WHERE id=? AND ({campo} IS NULL OR {campo}='')",
