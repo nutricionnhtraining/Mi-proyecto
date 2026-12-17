@@ -19,6 +19,7 @@ def escribir(con):
         d["cobrado"] = sum(p["importe"] or 0 for p in d["pagos"] if p["estado"] == "cobrado")
         clientes.append(d)
     sin_casar = con.execute("SELECT COALESCE(SUM(importe),0) FROM pagos WHERE cliente_id IS NULL").fetchone()[0]
+    gastos = con.execute("SELECT COALESCE(SUM(importe),0) FROM gastos").fetchone()[0]
     carrera = [dict(r) for r in con.execute("SELECT * FROM carrera ORDER BY inicio")]
     por_estado = {}
     for c in clientes:
@@ -51,6 +52,7 @@ main{{display:grid;grid-template-columns:minmax(320px,1fr) 2fr;gap:16px;padding:
 <div class="kpis"><div class="kpi">Clientes<b>{len(clientes)}</b></div>
 <div class="kpi">Procesos<b>{sum(len(c['procesos']) for c in clientes)}</b></div>
 <div class="kpi">Cobrado registrado<b>{total:,.0f} €</b></div>
+<div class="kpi">Gastos registrados<b>{gastos:,.0f} €</b></div>
 <div class="kpi">Pagos sin casar<b>{sin_casar:,.0f} €</b></div></div>
 <div class="chips">{chips}</div>
 <div class="barra"><input id="q" placeholder="Buscar código o nombre" oninput="pinta()">

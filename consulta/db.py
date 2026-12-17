@@ -93,6 +93,15 @@ CREATE TABLE IF NOT EXISTS pendientes (
     fecha TEXT, texto TEXT, hecho INTEGER DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS gastos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fecha TEXT, importe REAL, moneda TEXT DEFAULT 'EUR',
+    descripcion TEXT, categoria TEXT,
+    negocio TEXT,                    -- Carga Fuerte, consulta, marca personal...
+    pagado_por TEXT,                 -- quién lo adelantó (Óscar, Garik...)
+    origen TEXT
+);
+
 -- Tu historial profesional
 CREATE TABLE IF NOT EXISTS carrera (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -114,7 +123,24 @@ def conectar(ruta: Path | None = None) -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(ESQUEMA)
+    _migrar(con)
     return con
+
+
+# Columnas añadidas después de crear la base: se añaden solas a bases ya existentes
+_COLUMNAS_NUEVAS = {
+    "clientes": {"profesional": "TEXT"},   # quién lo lleva (Óscar, Garik, otro profesional de la clínica)
+    "pagos": {"cobrado_por": "TEXT"},
+}
+
+
+def _migrar(con):
+    for tabla, cols in _COLUMNAS_NUEVAS.items():
+        existentes = {r["name"] for r in con.execute(f"PRAGMA table_info({tabla})")}
+        for col, tipo in cols.items():
+            if col not in existentes:
+                con.execute(f"ALTER TABLE {tabla} ADD COLUMN {col} {tipo}")
+    con.commit()
 
 
 def cliente_por_codigo(con, codigo: str, crear: bool = True, **campos) -> int | None:
@@ -140,3 +166,17 @@ def buscar_cliente(con, texto: str):
         return fila
     filas = con.execute("SELECT * FROM clientes WHERE nombre LIKE ?", (f"%{texto}%",)).fetchall()
     return filas[0] if len(filas) == 1 else None
+
+
+def recalcular_fechas(con):
+    """Primera y última fecha de cada cliente, a partir de todo lo que tiene (documentos, procesos, pagos, mensajes)."""
+    fechas = """SELECT substr(f,1,10) FROM (
+        SELECT fecha f FROM documentos WHERE cliente_id=clientes.id UNION ALL
+        SELECT inicio FROM procesos WHERE cliente_id=clientes.id UNION ALL
+        SELECT fin FROM procesos WHERE cliente_id=clientes.id UNION ALL
+        SELECT fecha FROM pagos WHERE cliente_id=clientes.id UNION ALL
+        SELECT fecha FROM mediciones WHERE cliente_id=clientes.id UNION ALL
+        SELECT fecha FROM mensajes WHERE cliente_id=clientes.id) WHERE f IS NOT NULL AND f != ''"""
+    con.execute(f"UPDATE clientes SET primera_fecha=(SELECT min(x) FROM ({fechas.replace('SELECT substr(f,1,10)', 'SELECT substr(f,1,10) x')})),"
+                f" ultima_fecha=(SELECT max(x) FROM ({fechas.replace('SELECT substr(f,1,10)', 'SELECT substr(f,1,10) x')}))")
+    con.commit()

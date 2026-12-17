@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 
 from . import importar, panel
-from .db import (DATOS, ESTADOS, SALIDA, VALORACIONES, ahora, buscar_cliente, cliente_por_codigo, conectar)
+from .db import (DATOS, recalcular_fechas, ESTADOS, SALIDA, VALORACIONES, ahora, buscar_cliente, cliente_por_codigo, conectar)
 
-CAMPOS_CLIENTE = ("nombre", "pais", "ciudad", "canal", "modalidad", "deporte", "nivel", "objetivo", "contacto",
+CAMPOS_CLIENTE = ("nombre", "pais", "ciudad", "canal", "profesional", "modalidad", "deporte", "nivel", "objetivo", "contacto",
                   "estado", "primera_fecha", "ultima_fecha", "resultado", "aprendizaje", "notas")
 
 
@@ -113,7 +113,8 @@ def contexto(con, c, mensajes: int = 40) -> str:
         l.append(f"- {m['fecha']}: peso {m['peso']} · grasa {m['grasa_pct']}% · músculo {m['masa_muscular']} · {m['otros'] or ''}")
     l += ["", "## Pagos"]
     for p in con.execute("SELECT * FROM pagos WHERE cliente_id=? ORDER BY fecha", (cid,)):
-        l.append(f"- {p['fecha']}: {p['importe']} {p['moneda']} · {p['concepto'] or ''} · {p['via'] or ''} · {p['estado']}")
+        l.append(f"- {p['fecha']}: {p['importe']} {p['moneda']} · {p['concepto'] or ''} · {p['via'] or ''} · {p['estado']}"
+                 + (f" · cobró {p['cobrado_por']}" if p['cobrado_por'] else ""))
     l += ["", "## Documentos"]
     for d in con.execute("SELECT * FROM documentos WHERE cliente_id=? ORDER BY fecha", (cid,)):
         l.append(f"- {d['fecha']} [{d['fuente']}] {d['titulo']} {d['url'] or ''}")
@@ -210,6 +211,14 @@ def o_completar(args):
     con = conectar()
     datos = json.loads(Path(args.archivo).read_text())
     for item in datos if isinstance(datos, list) else [datos]:
+        if "codigo" not in item:  # gastos del negocio, sin cliente
+            for g in item.get("gastos") or []:
+                con.execute("INSERT INTO gastos (fecha, importe, descripcion, categoria, negocio, pagado_por, origen) "
+                            "VALUES (?,?,?,?,?,?,?)", (g.get("fecha"), g.get("importe"), g.get("descripcion"),
+                                                     g.get("categoria"), g.get("negocio"), g.get("pagado_por"),
+                                                     g.get("origen", "ia")))
+            print(f"{len(item.get('gastos') or [])} gastos cargados")
+            continue
         cid = cliente_por_codigo(con, item["codigo"])
         for k, v in (item.get("cliente") or {}).items():
             if k in CAMPOS_CLIENTE and v not in (None, ""):
@@ -231,11 +240,14 @@ def o_completar(args):
                                                      json.dumps(m.get("otros"), ensure_ascii=False) if m.get("otros") else None,
                                                      m.get("fuente", "ia")))
         for p in item.get("pagos") or []:
-            con.execute("INSERT INTO pagos (cliente_id, fecha, importe, moneda, concepto, via, estado, origen) VALUES (?,?,?,?,?,?,?, 'ia')",
+            con.execute("INSERT INTO pagos (cliente_id, fecha, importe, moneda, concepto, via, estado, origen, nombre_original, cobrado_por) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?)",
                         (cid, p.get("fecha"), p.get("importe"), p.get("moneda", "EUR"), p.get("concepto"),
-                         p.get("via"), p.get("estado", "cobrado")))
+                         p.get("via"), p.get("estado", "cobrado"), p.get("origen", "ia"), p.get("nombre_original"),
+                         p.get("cobrado_por")))
         print(f"{item['codigo']} completado")
     con.commit()
+    recalcular_fechas(con)
 
 
 def o_revisar(args):
@@ -258,7 +270,7 @@ def o_exportar(args):
     con = conectar()
     destino = Path(args.carpeta or DATOS / "exportado")
     destino.mkdir(parents=True, exist_ok=True)
-    for tabla in ("clientes", "procesos", "mediciones", "pagos", "documentos", "pendientes", "carrera"):
+    for tabla in ("clientes", "procesos", "mediciones", "pagos", "documentos", "pendientes", "carrera", "gastos"):
         filas = con.execute(f"SELECT * FROM {tabla}").fetchall()
         with open(destino / f"{tabla}.csv", "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
@@ -271,7 +283,9 @@ def o_exportar(args):
 
 
 def o_panel(args):
-    ruta = panel.escribir(conectar())
+    con = conectar()
+    recalcular_fechas(con)
+    ruta = panel.escribir(con)
     print(f"Panel en {ruta}")
 
 
