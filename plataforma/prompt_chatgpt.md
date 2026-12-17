@@ -10,6 +10,9 @@ poder venderla a otros profesionales y usarla como sistema de una clínica real 
 Óscar Martínez (@oscarperformance). Hago planificaciones dietético-nutricionales personalizadas y planes de fuerza,
 S&C y entrenamiento. Trabajo con clientes particulares, deportistas de club (p. ej. HCF), centros (NH Training
 Concept, WE Interclinic, Carga Fuerte) y clientes online, también internacionales (Australia, EEUU).
+Mido con el método ISAK (antropometría: Σ6 pliegues, perímetros, masa muscular de Lee, % graso) y el grueso de
+mis perfiles de clientes está en **Isakmetry**, la plataforma del método ISAK. Para Instagram uso **Muse**, el
+agente de Meta. La aplicación tiene que poder importar de Isakmetry y trabajar junto a Muse, Claude y ChatGPT.
 
 ## Lo que ya existe y debes respetar
 Una base de datos SQLite (`datos/consulta.db`) con este esquema, ya cargada con mis clientes desde Google Drive:

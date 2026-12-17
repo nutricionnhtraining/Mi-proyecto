@@ -4,7 +4,7 @@ import csv
 import json
 from pathlib import Path
 
-from . import importar, panel
+from . import importar, paquete, panel
 from .db import (DATOS, recalcular_fechas, ESTADOS, SALIDA, VALORACIONES, ahora, buscar_cliente, cliente_por_codigo, conectar)
 
 CAMPOS_CLIENTE = ("nombre", "pais", "ciudad", "canal", "profesional", "modalidad", "deporte", "nivel", "objetivo", "contacto",
@@ -282,6 +282,10 @@ def o_exportar(args):
     print(f"Exportado a {destino}")
 
 
+def o_paquete(args):
+    print(f"Listo para pegar en ChatGPT: {paquete.escribir(conectar())}")
+
+
 def o_panel(args):
     con = conectar()
     recalcular_fechas(con)
@@ -345,6 +349,7 @@ def main():
 
     p = sub.add_parser("exportar", help="CSV de todas las tablas + fichas.md")
     p.add_argument("--carpeta"), p.set_defaults(f=o_exportar)
+    p = sub.add_parser("paquete", help="prompt + datos sin nombres, para pegar en ChatGPT u otra IA"); p.set_defaults(f=o_paquete)
     p = sub.add_parser("panel", help=f"panel HTML en {SALIDA}/consulta.html"); p.set_defaults(f=o_panel)
 
     args = ap.parse_args()
