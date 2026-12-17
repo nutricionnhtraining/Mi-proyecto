@@ -1,0 +1,10 @@
+# Nunca subir material de clientes ni salidas
+trabajo/
+*.mp4
+*.mov
+*.jpg
+*.png
+*.pdf
+*.json
+*.task
+__pycache__/
