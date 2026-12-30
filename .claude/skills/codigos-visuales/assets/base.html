@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Título de la pieza</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --acento:#0ebfd6; --acento-texto:#08737f; --acento-suave:#e3f8fb;
+  --pizarra:#444e55; --tinta:#14191c; --tinta-2:#545f66;
+  --fondo:#f3f6f7; --tarjeta:#fff; --linea:#dfe6e9;
+  --hidratos:#fcaf10; --proteina:#ff3131; --grasas:#00bf63; --verdura:#0097b2;
+  --radio:28px; --sombra:0 10px 30px rgba(20,40,50,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:500 17px/1.45 Urbanist,system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:32px 20px 48px}
+.codigo{display:inline-block;background:var(--acento-suave);color:var(--acento-texto);font-weight:700;font-size:14px;padding:6px 14px;border-radius:99px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.08;letter-spacing:-.02em;margin:14px 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;margin:0 0 6px;font-weight:700}
+p{margin:0}
+.sub{color:var(--tinta-2);font-size:19px;max-width:60ch}
+.tarjeta{background:var(--tarjeta);border-radius:var(--radio);box-shadow:var(--sombra);padding:22px}
+.rejilla{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:26px}
+.clave{border:2px solid var(--acento)}
+button{font:700 16px Urbanist,system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--tinta);color:#fff;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--linea)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Urbanist,system-ui,sans-serif}
+/* Trazo que se dibuja solo: pon pathLength="1" en cada trazo */
+.traza{fill:none;stroke:var(--tinta);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:traza 1s ease both}
+@keyframes traza{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+footer{margin-top:28px;color:var(--tinta-2);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;padding:0}.tarjeta{box-shadow:none;border:1px solid var(--linea);padding:12px;border-radius:14px;break-inside:avoid}h1{font-size:26px}h2{font-size:15px}.sub{font-size:13px}.rejilla{gap:10px;margin-top:14px;grid-template-columns:repeat(2,1fr)}button{display:none}footer{font-size:10px;margin-top:12px}}
+</style>
+</head>
+<body>
+<main>
+  <span class="codigo">código</span>
+  <h1>Título corto y concreto</h1>
+  <p class="sub">La frase que la persona se lleva al acabar.</p>
+
+  <!-- CONTENIDO: sustituye estas tarjetas por lo que pida el código -->
+  <div class="rejilla">
+    <section class="tarjeta"><h2>Primera idea</h2><p>Una frase y un ejemplo.</p></section>
+    <section class="tarjeta clave"><h2>La idea clave</h2><p>Solo una tarjeta lleva este borde.</p></section>
+  </div>
+
+  <footer>Fuentes: autor, título y año. Óscar Martínez, @oscarperformance</footer>
+</main>
+</body>
+</html>

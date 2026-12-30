@@ -108,3 +108,13 @@ metodo/               tu método y tu perfil (lo que hace que suene a ti)
 datos/                base de datos y registros (no se sube a git)
 salida/               piezas, vídeos y fichas (no se sube a git)
 ```
+
+## Skill de códigos visuales
+
+`.claude/skills/codigos-visuales/` es una Skill de Claude aparte de la máquina. Escribes un código y un tema, por ejemplo
+`compara: arroz y patata`, y Claude hace la pieza visual con tu marca. Los 13 códigos están en su `SKILL.md`.
+
+- En Claude Code funciona sola al abrir este repositorio.
+- En claude.ai: comprime la carpeta `codigos-visuales` en un zip y súbelo en Customize → Skills → Upload a skill.
+
+La idea de los 13 códigos es de la guía gratuita de @thesanskaarsingh. Las instrucciones y las plantillas son propias.

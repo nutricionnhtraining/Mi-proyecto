@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo 3D: músculo esquelético</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --acento:#0ebfd6; --acento-texto:#08737f; --acento-suave:#e3f8fb;
+  --pizarra:#444e55; --tinta:#14191c; --tinta-2:#545f66;
+  --fondo:#f3f6f7; --tarjeta:#fff; --linea:#dfe6e9;
+  --hidratos:#fcaf10; --proteina:#ff3131; --grasas:#00bf63; --verdura:#0097b2;
+  --radio:28px; --sombra:0 10px 30px rgba(20,40,50,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:500 17px/1.45 Urbanist,system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:32px 20px 48px}
+.codigo{display:inline-block;background:var(--acento-suave);color:var(--acento-texto);font-weight:700;font-size:14px;padding:6px 14px;border-radius:99px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.08;letter-spacing:-.02em;margin:14px 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;margin:0 0 6px;font-weight:700}
+p{margin:0}
+.sub{color:var(--tinta-2);font-size:19px;max-width:60ch}
+.tarjeta{background:var(--tarjeta);border-radius:var(--radio);box-shadow:var(--sombra);padding:22px}
+.rejilla{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:26px}
+.clave{border:2px solid var(--acento)}
+button{font:700 16px Urbanist,system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--tinta);color:#fff;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--linea)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Urbanist,system-ui,sans-serif}
+/* Trazo que se dibuja solo: pon pathLength="1" en cada trazo */
+.traza{fill:none;stroke:var(--tinta);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:traza 1s ease both}
+@keyframes traza{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+footer{margin-top:28px;color:var(--tinta-2);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;padding:0}.tarjeta{box-shadow:none;border:1px solid var(--linea);padding:12px;border-radius:14px;break-inside:avoid}h1{font-size:26px}h2{font-size:15px}.sub{font-size:13px}.rejilla{gap:10px;margin-top:14px;grid-template-columns:repeat(2,1fr)}button{display:none}footer{font-size:10px;margin-top:12px}}
+
+.escena{height:min(62vh,440px);padding:0;margin-top:24px;overflow:hidden;touch-action:pan-y;cursor:grab}.escena canvas{display:block}
+.ayuda{margin:12px 0;color:var(--tinta-2);font-size:15px}
+.capas{display:grid;gap:10px}.capas button{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:center;text-align:left;padding:14px 18px;border-radius:22px;background:#fff;color:var(--tinta);box-shadow:var(--sombra);font-weight:500}
+.capas b{display:block;font-weight:700}.capas i{width:22px;height:22px;border-radius:50%}.capas [aria-pressed=true]{outline:3px solid var(--acento)}
+</style>
+</head>
+<body>
+<main>
+  <span class="codigo">modelo</span>
+  <h1>El músculo por dentro</h1>
+  <p class="sub">Un músculo es un haz de haces: cada envoltura agrupa otras más pequeñas.</p>
+
+  <div id="escena" class="tarjeta escena" role="img" aria-label="Modelo 3D cortado, con las capas descritas debajo"></div>
+  <p class="ayuda">Arrastra para girarlo. Toca una capa para resaltarla.</p>
+  <div class="capas" id="capas"></div>
+
+  <footer>Dibujo esquemático, no está a escala. Contenido de ejemplo: cámbialo en la lista CAPAS. Óscar Martínez, @oscarperformance</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Cambia FORMA ("cilindro" o "esfera") y CAPAS, de fuera adentro. r: radio exterior, de 0 a 1.
+const FORMA="cilindro";
+const CAPAS=[
+  {n:"Epimisio",t:"La envoltura que rodea todo el músculo.",c:"#444e55",r:1},
+  {n:"Fascículos",t:"Haces de fibras, cada uno envuelto por el perimisio.",c:"#c9483f",r:.9},
+  {n:"Fibra muscular",t:"La célula del músculo.",c:"#ef8a7d",r:.58},
+  {n:"Miofibrillas",t:"Los hilos que contienen los sarcómeros, donde se produce la contracción.",c:"#0ebfd6",r:.28}
+];
+const caja=document.getElementById('escena'),lista=document.getElementById('capas');
+let activa=-1;const mats=[];
+CAPAS.forEach((k,i)=>{const b=document.createElement('button'),p=document.createElement('i'),d=document.createElement('span'),t=document.createElement('b');
+  p.style.background=k.c;t.textContent=k.n;d.append(t,k.t);b.append(p,d);b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{activa=activa===i?-1:i;[...lista.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===activa));
+    mats.forEach((m,j)=>{m.transparent=activa>=0&&j!==activa;m.opacity=m.transparent?.18:1;m.depthWrite=!m.transparent;m.needsUpdate=true})};
+  lista.append(b)});
+try{
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));caja.append(R.domElement);
+  const E=new THREE.Scene(),C=new THREE.PerspectiveCamera(35,1,.1,50),G=new THREE.Group();E.add(G);
+  E.add(new THREE.HemisphereLight(0xffffff,0xb8c4ca,.85));const L=new THREE.DirectionalLight(0xffffff,.55);L.position.set(3,4,5);E.add(L);
+  const A=Math.PI*1.5,H=2.6,cil=FORMA==="cilindro"; // tres cuartos de vuelta: el hueco enseña el interior
+  CAPAS.forEach((k,i)=>{const m=new THREE.MeshStandardMaterial({color:k.c,roughness:.65,side:THREE.DoubleSide});mats.push(m);
+    const r=k.r,q=(CAPAS[i+1]||{r:0}).r,add=(g,f)=>{const o=new THREE.Mesh(g,m);if(f)f(o);G.add(o)};
+    if(cil){
+      add(new THREE.CylinderGeometry(r,r,H,72,1,true,0,A));
+      [H/2,-H/2].forEach(y=>add(new THREE.RingGeometry(q,r,72,1,-Math.PI/2,A),o=>{o.rotation.x=-Math.PI/2;o.position.y=y}));
+      [0,A].forEach(a=>add(new THREE.PlaneGeometry(r-q,H),o=>{o.position.set(Math.sin(a)*(r+q)/2,0,Math.cos(a)*(r+q)/2);o.rotation.y=a-Math.PI/2}));
+    }else{
+      add(new THREE.SphereGeometry(r,72,48,0,A));
+      [0,A].forEach(a=>add(new THREE.RingGeometry(q,r,64,1,Math.PI/2,Math.PI),o=>{o.rotation.y=a}));
+    }});
+  // Coloca el hueco mirando a la cámara
+  G.rotation.set(.38,cil?Math.PI/4:Math.PI*.75,0);if(!cil)G.scale.setScalar(1.35);
+  const medir=()=>{const w=caja.clientWidth,h=caja.clientHeight;R.setSize(w,h);C.aspect=w/h;C.position.z=w/h<1?6.6:5.8;C.updateProjectionMatrix()};
+  medir();addEventListener('resize',medir);
+  let x=null,y=0,toco=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();const base=G.rotation.y;
+  caja.onpointerdown=e=>{x=e.clientX;y=e.clientY;toco=true;caja.setPointerCapture(e.pointerId)};
+  caja.onpointermove=e=>{if(x===null)return;G.rotation.y+=(e.clientX-x)*.01;G.rotation.x=Math.max(-1.2,Math.min(1.2,G.rotation.x+(e.clientY-y)*.006));x=e.clientX;y=e.clientY};
+  caja.onpointerup=caja.onpointercancel=()=>{x=null};
+  (function ciclo(t){if(!toco)G.rotation.y=base+Math.sin((t-t0)/1800)*.35;R.render(E,C);requestAnimationFrame(ciclo)})(t0);
+}catch(e){caja.style.height='auto';caja.style.padding='22px';caja.textContent='Este navegador no puede mostrar el modelo 3D. Tienes las capas explicadas debajo.'}
+</script>
+</body>
+</html>
