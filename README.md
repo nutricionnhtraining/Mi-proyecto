@@ -118,3 +118,18 @@ salida/               piezas, vídeos y fichas (no se sube a git)
 - En claude.ai: comprime la carpeta `codigos-visuales` en un zip y súbelo en Customize → Skills → Upload a skill.
 
 La idea de los 13 códigos es de la guía gratuita de @thesanskaarsingh. Las instrucciones y las plantillas son propias.
+
+## Skills de reels y animación
+
+Seis Skills para trabajar a mano una pieza, sin esperar al turno de noche. Orden habitual:
+
+| Skill | Qué le pides |
+|---|---|
+| `ideas-virales` | "Tres ideas de este vídeo" |
+| `gancho` | "Cinco ganchos para este vídeo" |
+| `look-fijo` | "Fija este look para toda la serie" |
+| `plano-a-plano` | "10 segundos de esto, plano a plano" |
+| `director-midjourney` | "Prompt de Midjourney: un plato de arroz" |
+| `bloques-imagen` | "Diapositiva 2, misma composición, otro protagonista" |
+
+La división en seis tareas es de una publicación de @tudormorari.ai. Las instrucciones son propias.
